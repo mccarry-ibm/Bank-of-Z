@@ -47,16 +47,13 @@ if [ -d "$WLP_USER_DIR" ]; then
     rm -rf "$WLP_USER_DIR"
 fi
 
-# Remove any stale server Liberty may have created under its own usr/ directory
-rm -rf "${LIBERTY_HOME}/usr/servers/${SERVER_NAME}"
+# Pre-create the servers/ directory so Liberty can populate it
+mkdir -p "${WLP_USER_DIR}/servers"
 
-# Create the server using Liberty's server command (creates under LIBERTY_HOME/usr by default)
+# Create the server using Liberty's server command.
+# WLP_USER_DIR is already exported so Liberty writes directly into
+# ${WLP_USER_DIR}/servers/${SERVER_NAME} — no move required.
 "${LIBERTY_HOME}/bin/server" create "${SERVER_NAME}" --template=defaultServer
-
-# Move server to our WLP_USER_DIR
-if [ -d "${LIBERTY_HOME}/usr/servers/${SERVER_NAME}" ]; then
-    mv "${LIBERTY_HOME}/usr/servers/${SERVER_NAME}" "${WLP_USER_DIR}/servers/"
-fi
 
 RC=$?
 if [ $RC -eq 0 ]; then
