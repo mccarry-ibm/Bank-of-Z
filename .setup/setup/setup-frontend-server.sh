@@ -58,7 +58,7 @@ rm -rf "${WLP_USER_DIR}/servers/${SERVER_NAME}"
 
 # Create the server using Liberty's server command.
 # WLP_USER_DIR is already exported so Liberty writes directly into
-# ${WLP_USER_DIR}/servers/${SERVER_NAME} — no move required.
+# ${WLP_USER_DIR}/servers/${SERVER_NAME} - no move required.
 "${LIBERTY_HOME}/bin/server" create "${SERVER_NAME}" --template=defaultServer
 
 RC=$?
