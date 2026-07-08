@@ -50,6 +50,12 @@ fi
 # Pre-create the servers/ directory so Liberty can populate it
 mkdir -p "${WLP_USER_DIR}/servers"
 
+# Explicitly wipe the server config directory — Liberty's server create
+# refuses to run (CWWKE0045E) if this directory already exists, which
+# happens when rm -rf above could not fully remove it (e.g. restricted
+# permissions on workarea/ set by Liberty on a previous run).
+rm -rf "${WLP_USER_DIR}/servers/${SERVER_NAME}"
+
 # Create the server using Liberty's server command.
 # WLP_USER_DIR is already exported so Liberty writes directly into
 # ${WLP_USER_DIR}/servers/${SERVER_NAME} — no move required.
