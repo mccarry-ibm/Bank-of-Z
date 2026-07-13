@@ -185,8 +185,11 @@ mkdir -p "${WLP_USER_DIR}/servers/${SERVER_NAME}/apps"
 # Start the server
 # =========================
 print_info "${CYAN}[FRONTEND]${NC} Starting frontend server..."
-#opercmd "S FE${APP_SHORT_NAME}" 2>/dev/null
-jsub "${FRONTEND_SYS_PROCLIB}(FE${APP_SHORT_NAME}J)" 2>/dev/null
+if [[ "$FRONTEND_SYS_PROCLIB" != "${APP_BASE_NAME}.PROCLIB" ]]; then
+    opercmd "S FE${APP_SHORT_NAME}" 2>/dev/null
+else
+    jsub "${FRONTEND_SYS_PROCLIB}(FE${APP_SHORT_NAME}J)" 2>/dev/null
+fi
 sleep 5
 
 print_success "Frontend Liberty server setup completed"

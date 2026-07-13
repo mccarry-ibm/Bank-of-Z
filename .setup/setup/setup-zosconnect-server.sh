@@ -190,8 +190,11 @@ python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
     --outputFile "/tmp/BAQ${APP_SHORT_NAME}J.jcl"
 dcp "/tmp/BAQ${APP_SHORT_NAME}J.jcl" "${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME}J)"
 
-#opercmd "S BAQ${APP_SHORT_NAME}" 2>/dev/null
-jsub "${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME}J)" 2>/dev/null
+if [[ "$ZOSCONNECT_SYS_PROCLIB" != "${APP_BASE_NAME}.PROCLIB" ]]; then
+    opercmd "S BAQ${APP_SHORT_NAME}" 2>/dev/null
+else
+    jsub "${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME}J)" 2>/dev/null
+fi
 
 sleep 5
 print_success "z/OS Connect server setup completed"

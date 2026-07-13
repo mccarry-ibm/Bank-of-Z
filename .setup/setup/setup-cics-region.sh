@@ -164,8 +164,6 @@ else
 fi
 
 cd "$SCRIPTS_DIR/../zconfig"
-rm -rf "$SANDBOX_DIR/CICS${APP_BASE_NAME}"
-
 zconfig apply \
   -e applid="CICS${APP_SHORT_NAME}" \
   -e sysid="${APP_SHORT_NAME}" \
@@ -305,9 +303,12 @@ dcp "/tmp/CICS${APP_SHORT_NAME}J.jcl" "${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}
 # Stage 8: Start CICS region
 # =========================
 print_stage "STAGE 5: Start CICS region"
-#opercmd "S CICS${APP_SHORT_NAME}"
-jsub "${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}J)" 2>/dev/null
-sleep 10
+if [[ "$CICS_SYS_PROCLIB" != "${APP_BASE_NAME}.PROCLIB" ]]; then
+    opercmd "S CICS${APP_SHORT_NAME}"
+else
+    jsub "${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}J)" 2>/dev/null
+fi
+sleep 5
 print_info "CICS Region Job Started"
 sleep 10
 print_info ""

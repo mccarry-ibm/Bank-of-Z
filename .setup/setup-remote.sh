@@ -117,6 +117,9 @@ main() {
     print_stage "ORCHESTRATION COMPLETE"
     print_success "Remote environment setup completed successfully!"
     
+    # Purge all ended jobs
+    opercmd '$POJQ,JM=*' 2>&1 > /dev/null || true
+    
     echo ""
     echo "Next steps:"
     echo "  1. Review the setup on remote USS: $BANK_OF_Z_WORK_DIR"
