@@ -25,15 +25,15 @@ export LIBPATH="$ZOAU_HOME/lib:${LIBPATH:-}"
 # Delele IMS tables
 # =========================
 set +e
-drm "BANKZ.${IMS_DATASTORE}.ACCOUNT.DB" 2>/dev/null
-drm "BANKZ.${IMS_DATASTORE}.ACCTYPE.DB" 2>/dev/null
-drm "BANKZ.${IMS_DATASTORE}.CUSTACCS.DB" 2>/dev/null
-drm "BANKZ.${IMS_DATASTORE}.CUSTOMER.DB" 2>/dev/${IMS_DATASTORE}
-drm "BANKZ.${IMS_DATASTORE}.CUSTTYPE.DB" 2>/dev/null
-drm "BANKZ.${IMS_DATASTORE}.HISTORY.DB" 2>/dev/null
-drm "BANKZ.${IMS_DATASTORE}.TSTAT.DB" 2>/dev/null
-drm "BANKZ.${IMS_DATASTORE}.TSTATTYP.DB" 2>/dev/null
-drm "BANKZ.${IMS_DATASTORE}.TTYPE.DB" 2>/dev/null
+drm "${APP_HLQ}.${IMS_DATASTORE}.ACCOUNT.DB" 2>/dev/null
+drm "${APP_HLQ}.${IMS_DATASTORE}.ACCTYPE.DB" 2>/dev/null
+drm "${APP_HLQ}.${IMS_DATASTORE}.CUSTACCS.DB" 2>/dev/null
+drm "${APP_HLQ}.${IMS_DATASTORE}.CUSTOMER.DB" 2>/dev/${IMS_DATASTORE}
+drm "${APP_HLQ}.${IMS_DATASTORE}.CUSTTYPE.DB" 2>/dev/null
+drm "${APP_HLQ}.${IMS_DATASTORE}.HISTORY.DB" 2>/dev/null
+drm "${APP_HLQ}.${IMS_DATASTORE}.TSTAT.DB" 2>/dev/null
+drm "${APP_HLQ}.${IMS_DATASTORE}.TSTATTYP.DB" 2>/dev/null
+drm "${APP_HLQ}.${IMS_DATASTORE}.TTYPE.DB" 2>/dev/null
 set -e
 
 # =========================

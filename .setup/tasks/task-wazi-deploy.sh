@@ -24,8 +24,8 @@ cd $SCRIPTS_DIR
 # Environment
 # =========================
 
-export TARGET_HLQ="${TARGET_HLQ:-"$APP_BASE_NAME.$APP_ZOS_VERSION"}"
-export PACKAGE_URL="$(ls "$DBB_LOG_FOLDER/${APP_BASE_NAME}"*.tar 2>/dev/null || true)"
+export TARGET_HLQ="${TARGET_HLQ:-"$APP_HLQ.$APP_ZOS_VERSION"}"
+export PACKAGE_URL="$(ls "$DBB_LOG_FOLDER/BANKZ-"*.tar 2>/dev/null || true)"
 export PATH="$ZOAU_HOME/bin:$PATH"
 export LIBPATH="$ZOAU_HOME/lib:${LIBPATH:-}"
 export DEPLOY_TEMPLATES_PATH="$SCRIPTS_DIR/../deploy"
@@ -142,7 +142,7 @@ print_info "${CYAN}[WAZIDEPLOY]${NC} \t$CMD"
 
 ${CMD}  --deploymentPlanDescription "$APP_DESCRIPTION" 2>&1 | tee "${outputDir}/wazideploy-generate-bankz.console.log" | while IFS= read -r line
 do
-    print_info "${CYAN}[WAZIDEPLOY]${NC} [GENERATE-BANKZ $line"
+    print_info "${CYAN}[WAZIDEPLOY]${NC} [GENERATE-${APP_BASE_NAME} $line"
 done
 
 RC=${PIPESTATUS[0]}
@@ -163,6 +163,12 @@ if [ -n "${CICS_PASSWORD:-}" ]; then
     CICS_CREDS="$CICS_CREDS -e default_cics_password=$CICS_PASSWORD"
 fi
 
+# Resolve environment varaiables in config file.
+export TMPL_CONFIG_FILE="/tmp/config.yaml"
+cp  "$CONFIG_FILE" "$TMPL_CONFIG_FILE.j2"
+python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
+    --templateFile "$TMPL_CONFIG_FILE.j2"  --outputFile "$TMPL_CONFIG_FILE"
+
 rm -rf "${DEPLOY_LOG_FOLDER}/work-bankz"
 
 CMD="wazideploy-deploy \
@@ -170,7 +176,7 @@ CMD="wazideploy-deploy \
  --deploymentPlan $outputDir/deploymentPlan-bankz.yaml \
  --envFile $DEPLOY_ENV_FILE \
  -e script_dir=$SCRIPTS_DIR \
- -e @$CONFIG_FILE\
+ -e @$TMPL_CONFIG_FILE \
  -e application=$APP_BASE_NAME \
  -e hlq=$TARGET_HLQ \
  -e deploy_cfg_home=$DEPLOY_ZDEPLOY_FOLDER \
@@ -180,6 +186,10 @@ CMD="wazideploy-deploy \
  --packageInputFile $PACKAGE_URL \
  --evidencesFileName ${evidenceDir}/evidence-bankz.yaml $@"
 
+if [[ "$IMS_DISABLED" == "true" ]]; then
+ CMD="$CMD -pst ims"
+fi
+
 rm -f message.log
 
 print_info "${CYAN}[WAZIDEPLOY]${NC} Executing command:"
@@ -187,7 +197,7 @@ print_info "${CYAN}[WAZIDEPLOY]${NC} \t$CMD"
 
 ${CMD} 2>&1 | tee "${outputDir}/wazideploy-deploy-bankz.console.log" | while IFS= read -r line
 do
-    print_info "${CYAN}[WAZIDEPLOY]${NC} [DEPLOY-BANKZ] $line"
+    print_info "${CYAN}[WAZIDEPLOY]${NC} [DEPLOY-${APP_BASE_NAME}] $line"
 done
 
 RC=${PIPESTATUS[0]}
@@ -204,6 +214,7 @@ print_success "${CYAN}[WAZIDEPLOY]${NC} BankZ deployment completed successfully"
 # Cleanup
 # =========================
 print_info "${CYAN}[WAZIDEPLOY]${NC} Cleaning up package file"
+rm -f $TMPL_CONFIG_FILE
 mv -f "$PACKAGE_URL" "$PACKAGE_URL.deployed"
 
 print_success "${CYAN}[WAZIDEPLOY]${NC} Wazi Deploy process completed successfully"

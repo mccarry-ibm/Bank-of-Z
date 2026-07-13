@@ -84,11 +84,6 @@ python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
 run_job_and_wait "/tmp/IMS-bankz-reg-jvmev-$$.txt" "4"
 cp "//'${IMS_APP_HLQ}.PROCLIB(DFSJVMEV)'" "//'${IMS_APP_HLQ}.IMSJAVA.JOBS(DFSJVMEV)'"
 
-#python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
-#    --extraVar "jobname=DFSJVMMS"  --extraVar "member_exists=${MEMBER_EXISTS}"  --extraVar "region_num=3" --templateFile "$SCRIPTS_DIR/../jcl/ims/templates/jmp/CREDFSJVMMS.j2"  --outputFile "/tmp/IMS-bankz-reg-jvmms-$$.txt"
-#run_job_and_wait "/tmp/IMS-bankz-reg-jvmms-$$.txt" "4"
-#cp "//'${IMS_APP_HLQ}.PROCLIB(DFSJVMMS)'" "//'${IMS_APP_HLQ}.IMSJAVA.JOBS(DFSJVMMS)'"
-
 python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
     --extraVar "jobname=DFSJVMAP"  --extraVar "member_exists=${MEMBER_EXISTS}"  --extraVar "region_num=3" --templateFile "$SCRIPTS_DIR/../jcl/ims/templates/jmp/CREDFSJVMAP.j2"  --outputFile "/tmp/IMS-bankz-reg-jvmap-$$.txt"
 run_job_and_wait "/tmp/IMS-bankz-reg-jvmap-$$.txt" "4"

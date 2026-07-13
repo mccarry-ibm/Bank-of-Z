@@ -24,9 +24,9 @@ export LIBPATH="$ZOAU_HOME/lib:${LIBPATH:-}"
 # =========================
 # Create DB2 tables
 # =========================
-rm -f "/tmp/IMS-Db2-*"
-rm -f "/tmp/IMS-Db2-*"
-rm -f "/tmp/Db2-*"
+rm -f /tmp/IMS-Db2-*
+rm -f /tmp/CICS-Db2-*
+rm -f /tmp/Db2-*
 
 # CICS
 python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
@@ -44,4 +44,8 @@ python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
     --extraVar "jobname=DB2BIND" --templateFile "$SCRIPTS_DIR/../jcl/ims/Db2-create.j2"  --outputFile "/tmp/IMS-Db2-create-$$.jcl"
 run_job_and_wait  "/tmp/IMS-Db2-create-$$.jcl"
 
-exit $?
+rm -f /tmp/IMS-Db2-*
+rm -f /tmp/CICS-Db2-*
+rm -f /tmp/Db2-*
+
+exit 0

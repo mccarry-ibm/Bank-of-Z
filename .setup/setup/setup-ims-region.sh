@@ -81,7 +81,7 @@ print_stage "STAGE 1: Create IMS instance with zconfig"
 cd "$SCRIPTS_DIR/../zconfig"
 
 # Set IMS user to current user
-IMS_USER=$(printf '%s' "${USER:-${LOGNAME}}" | tr '[:lower:]' '[:upper:]')
+IMS_USER=$(printf '%s' "${IMS_USER}" | tr '[:lower:]' '[:upper:]')
 IMS_USER_LOWER=$(printf '%s' "${IMS_USER}" | tr '[:upper:]' '[:lower:]')
 print_info "${CYAN}[ZCONFIG-IMS]${NC} Setting IMS user to ${IMS_USER} (USS: ${IMS_USER_LOWER})"
 

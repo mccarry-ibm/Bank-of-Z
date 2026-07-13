@@ -141,13 +141,9 @@ submit_jcl() {
 run_job_and_wait() {
   local JCLFILE="$1"
   local MAXRC="${2:-4}"
-  local TMPJCL="/tmp/$(basename "$JCLFILE").$$"
 
-  sed "s/IBMUSER/${ZOS_USER}/g" "$JCLFILE" > "$TMPJCL"
   echo "==> Submitting $JCLFILE via jsub ..."
-
-  OUT=$(jsub -f "$TMPJCL")
-  rm -f "$TMPJCL"
+  OUT=$(jsub -f "$JCLFILE")
 
   JOBID=$(echo "$OUT" | awk '{
     for (i=1; i<=NF; i++) {

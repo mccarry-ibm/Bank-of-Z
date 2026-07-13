@@ -34,7 +34,6 @@ export PATH="$JAVA_HOME/bin:$DBB_HOME/bin:$PATH"
 export GRADLE_USER_HOME="$SANDBOX_DIR/../.gradle"
 export GRADLE_OPTS="-Dfile.encoding=UTF-8"
 export GRADLE_DAEMON_BIND_ADDRESS=127.0.0.1
-export MAVEN_OPTS="-Dmaven.repo.local=$SANDBOX_DIR/../.m2/repository"
 
 # =========================
 # Temporary log
@@ -105,15 +104,15 @@ fi
 # =========================
 print_info "${CYAN}[DBB-BUILD]${NC} Starting DBB build in $DBB_CWD ..."
 cd "$DBB_CWD" || exit 1
-python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
-    --templateFile ".setup/build/datasets.yaml.j2"  --outputFile ".setup/build/datasets.yaml"
 set +e
 rm -rf ${DBB_LOG_FOLDER}
 mkdir -p ${DBB_LOG_FOLDER}
 chtag -r src/api/src/main/api/openapi.yaml
 set -e
+python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
+    --templateFile "$SCRIPTS_DIR/../build/datasets.yaml.j2"  --outputFile "$SCRIPTS_DIR/../build/datasets.yaml"
 
-dbb build "$BUILD_TYPE" --debug --hlq "${APP_BASE_NAME}.DBB" --log-encoding ISO8859-1 $BUILD_OPTIONS --config "$DBB_APP_CONF" 2>&1 | tee "$TMP_LOG" | while read -r line
+dbb build "$BUILD_TYPE" --debug --hlq "${APP_HLQ}.DBB" --log-encoding ISO8859-1 $BUILD_OPTIONS --config "$DBB_APP_CONF" 2>&1 | tee "$TMP_LOG" | while read -r line
 do
     case "$line" in
         ">"*)
