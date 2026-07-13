@@ -190,7 +190,7 @@ python "$SCRIPTS_DIR/../lib/render_template.py" --configFile $CONFIG_FILE \
     --outputFile "/tmp/BAQ${APP_SHORT_NAME}J.jcl"
 dcp "/tmp/BAQ${APP_SHORT_NAME}J.jcl" "${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME}J)"
 
-if [[ "$ZOSCONNECT_SYS_PROCLIB" != "${APP_BASE_NAME}.PROCLIB" ]]; then
+if [[ "$ZOSCONNECT_SYS_PROCLIB" != "${APP_HLQ}.PROCLIB" ]]; then
     opercmd "S BAQ${APP_SHORT_NAME}" 2>/dev/null
 else
     jsub "${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME}J)" 2>/dev/null
@@ -211,8 +211,13 @@ print_info "To access the server:"
 print_info "  http://localhost:${ZOSCONNECT_HTTP_PORT}/"
 print_info ""
 print_info "To manage the server:"
-print_info "  Start:  opercmd 'S BAQ${APP_SHORT_NAME}'"
-print_info "  Stop:   opercmd 'C BAQ${APP_SHORT_NAME}'"
+if [[ "$ZOSCONNECT_SYS_PROCLIB" != "${APP_HLQ}.PROCLIB" ]]; then
+    print_info "  Start:  opercmd 'S BAQ${APP_SHORT_NAME}'"
+    print_info "  Stop:   opercmd 'C BAQ${APP_SHORT_NAME}'"
+else
+    print_info "  Start:  jsub '${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME}J)'"
+    print_info "  Stop:   jcan P 'BAQ${APP_SHORT_NAME}'"
+fi
 print_info ""
 
 # Made with Bob

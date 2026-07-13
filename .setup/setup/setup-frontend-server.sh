@@ -185,7 +185,7 @@ mkdir -p "${WLP_USER_DIR}/servers/${SERVER_NAME}/apps"
 # Start the server
 # =========================
 print_info "${CYAN}[FRONTEND]${NC} Starting frontend server..."
-if [[ "$FRONTEND_SYS_PROCLIB" != "${APP_BASE_NAME}.PROCLIB" ]]; then
+if [[ "$FRONTEND_SYS_PROCLIB" != "${APP_HLQ}.PROCLIB" ]]; then
     opercmd "S FE${APP_SHORT_NAME}" 2>/dev/null
 else
     jsub "${FRONTEND_SYS_PROCLIB}(FE${APP_SHORT_NAME}J)" 2>/dev/null
@@ -206,8 +206,14 @@ print_info "To access the frontend:"
 print_info "  http://localhost:${FRONTEND_HTTP_PORT}/"
 print_info ""
 print_info "To manage the server:"
-print_info "  Start:  opercmd 'S FE${APP_SHORT_NAME}'"
-print_info "  Stop:   opercmd 'C FE${APP_SHORT_NAME}'"
+if [[ "$FRONTEND_SYS_PROCLIB" != "${APP_HLQ}.PROCLIB" ]]; then
+    print_info "  Start:  opercmd 'S FE${APP_SHORT_NAME}'"
+    print_info "  Stop:   opercmd 'C FE${APP_SHORT_NAME}'"
+else
+    print_info "  Start:  jsub '${FRONTEND_SYS_PROCLIB}(FE${APP_SHORT_NAME}J)'"
+    print_info "  Stop:   jcan P 'FE${APP_SHORT_NAME}'"
+fi
+
 print_info ""
 
 # Made with Bob
