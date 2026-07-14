@@ -307,7 +307,7 @@ dcp "/tmp/CICS${APP_SHORT_NAME}J.jcl" "${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}
 # Stage 8: Start CICS region
 # =========================
 print_stage "STAGE 5: Start CICS region"
-if [[ "$CICS_SYS_PROCLIB" != "${APP_BASE_NAME}.PROCLIB" ]]; then
+if [[ "$CICS_SYS_PROCLIB" != "${APP_HLQ}.PROCLIB" ]]; then
     opercmd "S CICS${APP_SHORT_NAME}"
 else
     jsub "${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}J)" 2>/dev/null
@@ -317,8 +317,13 @@ print_info "CICS Region Job Started"
 sleep 10
 print_info ""
 print_info "To manage the region:"
-print_info "  Start:  opercmd 'S CICS${APP_SHORT_NAME}'"
-print_info "  Stop:   opercmd 'C CICS${APP_SHORT_NAME}'"
+if [[ "$CICS_SYS_PROCLIB" != "${APP_HLQ}.PROCLIB" ]]; then
+    print_info "  Start:  opercmd 'S CICS${APP_SHORT_NAME}'"
+    print_info "  Stop:   opercmd 'C CICS${APP_SHORT_NAME}'"
+else
+    print_info "  Start:  jsub '${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}J)'"
+    print_info "  Stop:   jcan P 'CICS${APP_SHORT_NAME}'"
+fi
 print_info ""
 
 # =========================

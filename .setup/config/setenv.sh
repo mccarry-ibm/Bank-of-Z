@@ -35,9 +35,11 @@ fi
 set -e
 
 
-if [[ ! -f "$ENV_FILE" || "$ENV_FILE" -ot "$CONFIG_FILE" ]]; then
+if [[ ! -f "$ENV_FILE" || "$ENV_FILE" -ot "$CONFIG_FILE" || "$ENV_FILE" -ot "${BASH_SOURCE[0]}" ]]; then
     print_warning "Creating $ENV_FILE file ..."
-    print_warning " - Not already exists or not in sync with '$CONFIG_FILE'"
+    print_warning " - Not already exists or not in sync with:"
+    print_warning "   - '$CONFIG_FILE'"
+    print_warning "   - '${BASH_SOURCE[0]}'"
     cat > "$ENV_FILE" <<EOF
 # =========================
 # Environment
@@ -78,6 +80,7 @@ ZBUILDER_SOURCE=$(get_section_value 'zbuilder' 'source_dir')
 ZBUILDER_TARGET=$(get_section_value 'zbuilder' 'target_dir')
 
 # DBB
+DBB_HOME=$(get_section_value 'dbb' 'dbb_home')
 DBB_BUILD=$(get_section_value 'dbb' 'dbb_build')
 DBB_CWD=$(get_section_value 'dbb' 'dbb_cwd')
 DBB_APP_CONF=$(get_section_value 'dbb' 'dbb_app_conf')
