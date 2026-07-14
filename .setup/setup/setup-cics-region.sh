@@ -16,7 +16,11 @@ set -eu
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPTS_DIR/../config/setenv.sh"
 
-exec > >(while IFS= read -r line; do print_info "${CYAN}[ZCONFIG-CICS]${NC} $line"; done) 2>&1
+exec > >(while IFS= read -r line; do
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ -z "$line" ]] && continue
+    printf "${CYAN}[ZCONFIG-CICS]${NC} %s\n" "${line}"
+done) 2>&1
 
 finalize_results() {
     RC=$?
@@ -223,12 +227,12 @@ print_stage "Stage 6: Add CICS region to dtcn.ports"
 # =========================
 DTCN_PORTS="/etc/debug/dtcn.ports"
 DTCN_PORTS_TMP="/tmp/dtcn.ports$$"
-print_info "${CYAN}[ZCONFIG-CICS]${NC} Checking ${DTCN_PORTS} for CICS${APP_SHORT_NAME}..."
+print_info "Checking ${DTCN_PORTS} for CICS${APP_SHORT_NAME}..."
 
 if grep -Eq "^[[:space:]]*CICS${APP_SHORT_NAME}:27103([[:space:]]*)$" "${DTCN_PORTS}"; then
-    print_info "${CYAN}[ZCONFIG-CICS]${NC} CICSBOZ already present in ${DTCN_PORTS}"
+    print_info "CICSBOZ already present in ${DTCN_PORTS}"
 else
-    print_info "${CYAN}[ZCONFIG-CICS]${NC} Trying to add CICS${APP_SHORT_NAME}:27103 to ${DTCN_PORTS}"
+    print_info "Trying to add CICS${APP_SHORT_NAME}:27103 to ${DTCN_PORTS}"
     set +e
     chtag -tc IBM-1047 "$DTCN_PORTS"
     RC=$?
@@ -303,19 +307,19 @@ dcp "/tmp/CICS${APP_SHORT_NAME}J.jcl" "${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}
 # Stage 8: Start CICS region
 # =========================
 print_stage "STAGE 5: Start CICS region"
-print_info "To manage the region:"
-print_info ""
-if [[ "$CICS_SYS_PROCLIB" != "${APP_HLQ}.PROCLIB" ]]; then
+if [[ "$CICS_SYS_PROCLIB" != "${APP_BASE_NAME}.PROCLIB" ]]; then
     opercmd "S CICS${APP_SHORT_NAME}"
-    print_info "  Start:  opercmd 'S CICS${APP_SHORT_NAME}'"
-    print_info "  Stop:   opercmd 'C CICS${APP_SHORT_NAME}'"
 else
     jsub "${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}J)" 2>/dev/null
-    print_info "  Start:  jsub '${CICS_SYS_PROCLIB}(CICS${APP_SHORT_NAME}J)'"
-    print_info "  Stop:   jcan P 'CICS${APP_SHORT_NAME}'"
 fi
-sleep 10
+sleep 5
 print_info "CICS Region Job Started"
+sleep 10
+print_info ""
+print_info "To manage the region:"
+print_info "  Start:  opercmd 'S CICS${APP_SHORT_NAME}'"
+print_info "  Stop:   opercmd 'C CICS${APP_SHORT_NAME}'"
+print_info ""
 
 # =========================
 # Stage 9: Cleanup

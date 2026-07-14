@@ -18,6 +18,12 @@ set -e
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPTS_DIR/../config/setenv.sh"
 
+exec > >(while IFS= read -r line; do
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ -z "$line" ]] && continue
+    printf "${CYAN}[ZOSCONNECT]${NC} %s\n" "${line}"
+done) 2>&1
+
 # =========================
 # Environment
 # =========================
@@ -31,7 +37,7 @@ export WLP_USER_DIR="${SANDBOX_DIR}/zosconnect-server"
 # Create z/OS Connect server
 # =========================
 print_stage "Create z/OS Connect Server"
-print_info "${CYAN}[ZOSCONNECT]${NC} Creating z/OS Connect server at: $WLP_USER_DIR"
+print_info "Creating z/OS Connect server at: $WLP_USER_DIR"
 
 if [ -d "$WLP_USER_DIR" ]; then
     print_warning "Removing existing server at $WLP_USER_DIR"
@@ -65,23 +71,23 @@ sleep 5
 mrm "${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME})" 2>/dev/null || true
 set -e
 
-print_info "${CYAN}[ZOSCONNECT]${NC} Generating JCL proc..."
+print_info "Generating JCL proc..."
 
 # =========================
 # Configure RACF STARTED profile
 # =========================
-print_info "${CYAN}[FRONTEND]${NC} Configuring RACF STARTED profile..."
+print_info "Configuring RACF STARTED profile..."
 set +e
 opercmd "C BAQ${APP_SHORT_NAME}" 2>/dev/null &
 sleep 5
-print_info "${CYAN}[FRONTEND]${NC} Defining RACF STARTED class..."
+print_info "Defining RACF STARTED class..."
 tsocmd "RDEFINE STARTED BAQ${APP_SHORT_NAME}.* STDATA(USER(${ZOSCONNECT_TASK_USER}) TRUSTED(YES))" 2>/dev/null
-print_info "${CYAN}[FRONTEND]${NC} Refreshing RACF..."
+print_info "Refreshing RACF..."
 tsocmd "SETROPTS RACLIST(STARTED) REFRESH" 2>/dev/null
-print_info "${CYAN}[FRONTEND]${NC} Removing old PROCLIB member..."
+print_info "Removing old PROCLIB member..."
 mrm "${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME})" 2>/dev/null || true
 set -e
-print_info "${CYAN}[FRONTEND]${NC} Generating JCL proc..."
+print_info "Generating JCL proc..."
 
 # =========================
 # Generate server JCL proc
@@ -116,7 +122,7 @@ EOF
 a2e -f ISO8859-1 -t IBM-1047 "/tmp/BAQ${APP_SHORT_NAME}.jcl"
 
 # Copy to PROCLIB using dcp
-print_info "${CYAN}[ZOSCONNECT]${NC} Copying JCL to ${ZOSCONNECT_SYS_PROCLIB}..."
+print_info "Copying JCL to ${ZOSCONNECT_SYS_PROCLIB}..."
 dcp "/tmp/BAQ${APP_SHORT_NAME}.jcl" "${ZOSCONNECT_SYS_PROCLIB}(BAQ${APP_SHORT_NAME})"
 
 # Clean up temp files

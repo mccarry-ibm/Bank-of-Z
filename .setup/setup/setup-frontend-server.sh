@@ -19,6 +19,12 @@ set -e
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPTS_DIR/../config/setenv.sh"
 
+exec > >(while IFS= read -r line; do
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ -z "$line" ]] && continue
+    printf "${CYAN}[FRONTEND]${NC} %s\n" "${line}"
+done) 2>&1
+
 # =========================
 # Environment
 # =========================
@@ -32,7 +38,7 @@ export SERVER_NAME="${APP_BASE_NAME_LOWER}-frontend"
 # Create Frontend Liberty server
 # =========================
 print_stage "Create Frontend Liberty Server"
-print_info "${CYAN}[FRONTEND]${NC} Creating Liberty server at: $WLP_USER_DIR"
+print_info "Creating Liberty server at: $WLP_USER_DIR"
 
 if [ -d "$WLP_USER_DIR" ]; then
     print_warning "Removing existing server at $WLP_USER_DIR"
@@ -64,7 +70,7 @@ fi
 # =========================
 # Configure server.xml
 # =========================
-print_info "${CYAN}[FRONTEND]${NC} Configuring server.xml..."
+print_info "Configuring server.xml..."
 
 cat > "${WLP_USER_DIR}/servers/${SERVER_NAME}/server.xml" << 'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -105,7 +111,7 @@ EOF
 # =========================
 # Create bootstrap.properties
 # =========================
-print_info "${CYAN}[FRONTEND]${NC} Creating bootstrap.properties..."
+print_info "Creating bootstrap.properties..."
 
 cat > "${WLP_USER_DIR}/servers/${SERVER_NAME}/bootstrap.properties" << EOF
 # Frontend Liberty Server Bootstrap Properties
@@ -117,18 +123,18 @@ EOF
 # =========================
 # Configure RACF STARTED profile
 # =========================
-print_info "${CYAN}[FRONTEND]${NC} Configuring RACF STARTED profile..."
+print_info "Configuring RACF STARTED profile..."
 set +e
 opercmd "C FE${APP_SHORT_NAME}" 2>/dev/null &
 sleep 5
-print_info "${CYAN}[FRONTEND]${NC} Defining RACF STARTED class..."
+print_info "Defining RACF STARTED class..."
 tsocmd "RDEFINE STARTED FE${APP_SHORT_NAME}.* STDATA(USER(${FRONTEND_TASK_USER}) TRUSTED(YES))" 2>/dev/null
-print_info "${CYAN}[FRONTEND]${NC} Refreshing RACF..."
+print_info "Refreshing RACF..."
 tsocmd "SETROPTS RACLIST(STARTED) REFRESH" 2>/dev/null
-print_info "${CYAN}[FRONTEND]${NC} Removing old PROCLIB member..."
+print_info "Removing old PROCLIB member..."
 mrm "${FRONTEND_SYS_PROCLIB}(FE${APP_SHORT_NAME})" 2>/dev/null || true
 set -e
-print_info "${CYAN}[FRONTEND]${NC} Generating JCL proc..."
+print_info "Generating JCL proc..."
 
 # =========================
 # Generate server JCL proc
@@ -163,7 +169,7 @@ EOF
 a2e -f ISO8859-1 -t IBM-1047 "/tmp/FE${APP_SHORT_NAME}.jcl"
 
 # Copy to PROCLIB using dcp
-print_info "${CYAN}[FRONTEND]${NC} Copying JCL to ${FRONTEND_SYS_PROCLIB}..."
+print_info "Copying JCL to ${FRONTEND_SYS_PROCLIB}..."
 dcp "/tmp/FE${APP_SHORT_NAME}.jcl" "${FRONTEND_SYS_PROCLIB}(FE${APP_SHORT_NAME})"
 
 # Clean up temp files
@@ -178,13 +184,13 @@ dcp "/tmp/FE${APP_SHORT_NAME}J.jcl" "${FRONTEND_SYS_PROCLIB}(FE${APP_SHORT_NAME}
 # =========================
 # Create apps directory
 # =========================
-print_info "${CYAN}[FRONTEND]${NC} Creating apps directory..."
+print_info "Creating apps directory..."
 mkdir -p "${WLP_USER_DIR}/servers/${SERVER_NAME}/apps"
 
 # =========================
 # Start the server
 # =========================
-print_info "${CYAN}[FRONTEND]${NC} Starting frontend server..."
+print_info "Starting frontend server..."
 if [[ "$FRONTEND_SYS_PROCLIB" != "${APP_HLQ}.PROCLIB" ]]; then
     opercmd "S FE${APP_SHORT_NAME}" 2>/dev/null
 else

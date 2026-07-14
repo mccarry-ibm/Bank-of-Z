@@ -21,6 +21,12 @@ source "$SCRIPTS_DIR/../config/setenv.sh"
 export PATH="$ZOAU_HOME/bin:$PATH"
 export LIBPATH="$ZOAU_HOME/lib:${LIBPATH:-}"
 
+exec > >(while IFS= read -r line; do
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ -z "$line" ]] && continue
+    printf "${CYAN}[SETUP-IMS-TABLES]${NC} %s\n" "${line}"
+done) 2>&1
+
 # =========================
 # Delele IMS tables
 # =========================
